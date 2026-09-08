@@ -32,7 +32,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 import httpx
 from core.messaging.dialog_output import has_valid_dialog_output
-from llm.llm_adapter import OpenAIAdapter
+try:
+    from ai.llm.llm_adapter import OpenAIAdapter
+except ImportError:
+    from llm.llm_adapter import OpenAIAdapter
 
 BASE_URL = "http://127.0.0.1:8000/v1"
 BANNED_VISION_PREFIXES = (
@@ -65,7 +68,7 @@ def test_1_models_endpoint():
 def test_2_non_stream_chat_completion():
     print("\n[Test 2] Testing Non-stream POST /v1/chat/completions ...")
     payload = {
-        "model": "gemini-3.7-flash-medium",
+        "model": "gemini-3.8-flash-low",
         "messages": [
             {"role": "system", "content": "你是名为星奈的虚拟助手。"},
             {"role": "user", "content": "你好，请用一句话打个招呼。"},
@@ -91,7 +94,7 @@ def test_2_non_stream_chat_completion():
 def test_3_stream_chat_completion():
     print("\n[Test 3] Testing Stream POST /v1/chat/completions (SSE) ...")
     payload = {
-        "model": "gemini-3.7-flash-medium",
+        "model": "gemini-3.8-flash-low",
         "messages": [
             {"role": "system", "content": "你是名为星奈的虚拟助手。"},
             {"role": "user", "content": "今天天气真好，你觉得呢？请用简短一句话回答。"},
@@ -132,7 +135,7 @@ def test_4_shinsekai_openai_adapter_simulation():
     adapter = OpenAIAdapter(
         api_key="none",
         base_url=BASE_URL,
-        model="gemini-3.7-flash-medium",
+        model="gemini-3.8-flash-low",
     )
 
     messages = [

@@ -10,7 +10,7 @@ echo [1] Shinsekai Settings:
 echo     - Provider: ChatGPT or Ollama
 echo     - Base URL: http://127.0.0.1:8000/v1
 echo     - API Key:  none
-echo     - Model:    antigravity-local or gemini-3.7-flash-medium
+echo     - Model:    antigravity-local or gemini-3.8-flash-low
 echo.
 echo [2] Note: Please disable all tool groups in Shinsekai.
 echo.

@@ -55,7 +55,7 @@ Shinsekai/
 ========================================================
 
 [INFO] Starting bridge with embedded Python runtime...
-[INFO] [AntigravityBridge] Starting Antigravity Bridge on http://127.0.0.1:8000 (Default Model: gemini-3.7-flash-medium)
+[INFO] [AntigravityBridge] Starting Antigravity Bridge on http://127.0.0.1:8000 (Default Model: gemini-3.8-flash-low)
 ```
 
 ### 3. 設定 Shinsekai
@@ -66,11 +66,14 @@ Shinsekai/
 | **LLM 提供商** | 選擇 `ChatGPT` 或 `Ollama` |
 | **Base URL** | 填寫 `http://127.0.0.1:8000/v1` |
 | **API Key** | 填寫 `none`（或任意字元） |
-| **模型名稱** | 依清單自行選擇（預設 `gemini-3.7-flash-medium`） |
+| **模型名稱** | 依清單自行選擇（預設 `gemini-3.8-flash-low`） |
 
 #### 可用模型清單：
 - `antigravity-local`（預設別名）
-- `gemini-3.7-flash-medium`（推薦，平衡速度與品質）
+- `gemini-3.8-flash-low`（推薦、預設）
+- `gemini-3.8-flash-medium`
+- `gemini-3.8-flash-high`
+- `gemini-3.7-flash-medium`
 - `gemini-3.7-flash-low`
 - `gemini-3.7-flash-high`
 - `gemini-3.6-flash-medium`
