@@ -49,7 +49,7 @@ class StdinTransportTests(unittest.IsolatedAsyncioTestCase):
                  patch.object(bridge, 'BRIDGE_TIMEOUT_SECONDS', timeout):
                 try:
                     return await bridge.run_agy_subprocess(
-                        prompt, 'antigravity-local', True, request or RequestStub()
+                        prompt, 'antigravity-local', request or RequestStub()
                     )
                 finally:
                     for process in processes:

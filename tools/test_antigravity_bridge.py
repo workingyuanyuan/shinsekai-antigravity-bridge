@@ -6,14 +6,11 @@ Verifies clauses A1-A5:
 2. Non-stream POST /v1/chat/completions -> has_valid_dialog_output() is True
 3. Stream POST /v1/chat/completions -> has_valid_dialog_output() is True & [DONE]
 4. Native OpenAIAdapter simulation -> has_valid_dialog_output() is True
-5. Disconnect test / process tree cleanup
 """
 
 from __future__ import annotations
 
-import asyncio
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -173,7 +170,7 @@ def main():
         test_4_shinsekai_openai_adapter_simulation()
 
         print("\n========================================================")
-        print("   ALL TESTS PASSED SUCCESSFULLY! (DoD 1-5 Satisfied)   ")
+        print("   ALL TESTS PASSED SUCCESSFULLY! (DoD 1-4 Satisfied)   ")
         print("========================================================")
     except Exception as e:
         print(f"\n[ERROR] Test failed with error: {e}")
