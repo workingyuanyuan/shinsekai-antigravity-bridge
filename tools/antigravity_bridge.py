@@ -117,8 +117,6 @@ def get_sandbox_dir() -> Path:
 
 def kill_process_tree(pid: int) -> None:
     """Kill process tree on Windows using taskkill /F /T /PID (A3)."""
-    if not pid:
-        return
     try:
         if sys.platform == "win32":
             subprocess.run(
@@ -216,7 +214,6 @@ async def run_agy_subprocess(prompt, model_name, request) -> str:
                     raise
                 logger.warning("Temporary agy authentication connection failure; retrying once")
                 await asyncio.sleep(0.5)
-        raise AssertionError("unreachable")
 
     # Both attempts share the original request timeout budget.
     return await asyncio.wait_for(run_with_retry(), timeout=BRIDGE_TIMEOUT_SECONDS)
