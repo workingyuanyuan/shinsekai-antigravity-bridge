@@ -376,8 +376,6 @@ async def handle_chat_completions(request: Request) -> Response:
 
     try:
         clean_json_str = await run_agy_subprocess(prompt, model_req, request)
-    except asyncio.CancelledError:
-        raise
     except Exception as exc:
         logger.warning("Bridge request failed (%s)", type(exc).__name__)
         status = 504 if isinstance(exc, TimeoutError) else 502
