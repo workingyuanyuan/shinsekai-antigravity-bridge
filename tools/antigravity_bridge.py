@@ -192,7 +192,7 @@ def validate_dialog(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False)
 
 
-def fallback_extract_dialog_json(raw_text: str, error_msg: str = "") -> str:
+def fallback_extract_dialog_json(raw_text: str) -> str:
     """Accept only dialog JSON; diagnostic output must never become speech."""
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
@@ -204,13 +204,13 @@ def fallback_extract_dialog_json(raw_text: str, error_msg: str = "") -> str:
         raise BridgeError("模型未回傳有效的角色對話，請重試。") from exc
 
 
-async def run_agy_subprocess(prompt, model_name, structured_mode, request) -> str:
+async def run_agy_subprocess(prompt, model_name, request) -> str:
     async def run_with_retry():
         for attempt in range(2):
             if await request.is_disconnected():
                 raise asyncio.CancelledError("Client disconnected")
             try:
-                return await _run_agy_once(prompt, model_name, structured_mode, request)
+                return await _run_agy_once(prompt, model_name, request)
             except BridgeError as exc:
                 if not exc.retryable or attempt == 1:
                     raise
@@ -225,7 +225,6 @@ async def run_agy_subprocess(prompt, model_name, structured_mode, request) -> st
 async def _run_agy_once(
     prompt: str,
     model_name: str,
-    structured_mode: bool,
     request: Request,
 ) -> str:
     """Run agy CLI in isolated sandbox, monitor lifecycle and return valid dialog JSON string."""
@@ -255,19 +254,18 @@ async def _run_agy_once(
             resolved_model,
         ]
 
-        if structured_mode:
-            # Write temp schema file
-            with tempfile.NamedTemporaryFile(
-                mode="w",
-                suffix=".json",
-                encoding="utf-8",
-                delete=False,
-            ) as tf:
-                json.dump(DIALOG_JSON_SCHEMA, tf, ensure_ascii=False)
-                schema_file_path = tf.name
-            cmd.extend(["--json-schema", schema_file_path])
+        # Write temp schema file
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            suffix=".json",
+            encoding="utf-8",
+            delete=False,
+        ) as tf:
+            json.dump(DIALOG_JSON_SCHEMA, tf, ensure_ascii=False)
+            schema_file_path = tf.name
+        cmd.extend(["--json-schema", schema_file_path])
 
-        logger.info(f"Spawning agy subprocess (model={resolved_model}, sandbox={sandbox_dir}, structured={structured_mode})")
+        logger.info(f"Spawning agy subprocess (model={resolved_model}, sandbox={sandbox_dir})")
 
         # Start child process in sandbox directory
         process = await asyncio.create_subprocess_exec(
@@ -369,24 +367,18 @@ async def handle_chat_completions(request: Request) -> Response:
     messages = body.get("messages", [])
     stream = bool(body.get("stream", False))
     tools = body.get("tools")
-    response_format = body.get("response_format")
     model_req = str(body.get("model") or DEFAULT_MODEL).strip()
 
     # A2: Check and warn on tools
     if tools:
         logger.warning("tools ignored: antigravity bridge does not support OpenAI function calling")
 
-    # A1: Determine structured mode
-    is_json_object_format = isinstance(response_format, dict) and response_format.get("type") == "json_object"
-    # When tools is passed, OpenAIAdapter skips response_format, so force structured mode too (A2.3)
-    structured_mode = is_json_object_format or bool(tools) or True
-
     prompt = format_messages_to_prompt(messages)
     req_id = f"chatcmpl-{uuid.uuid4().hex[:12]}"
     created_ts = int(time.time())
 
     try:
-        clean_json_str = await run_agy_subprocess(prompt, model_req, structured_mode, request)
+        clean_json_str = await run_agy_subprocess(prompt, model_req, request)
     except asyncio.CancelledError:
         raise
     except Exception as exc:

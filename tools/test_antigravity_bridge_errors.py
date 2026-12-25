@@ -81,7 +81,7 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
                                 ([bridge.BridgeError('permanent')], 1)):
             with patch.object(bridge, '_run_agy_once', side_effect=outcomes) as run:
                 try:
-                    result = await bridge.run_agy_subprocess('hello', 'antigravity-local', True, RequestStub())
+                    result = await bridge.run_agy_subprocess('hello', 'antigravity-local', RequestStub())
                     self.assertEqual(json.loads(result), DIALOG)
                 except bridge.BridgeError:
                     self.assertIsInstance(outcomes[-1], bridge.BridgeError)
@@ -91,7 +91,7 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(bridge, '_run_agy_once', side_effect=bridge.BridgeError('temporary', retryable=True)) as run, \
              patch.object(bridge, 'BRIDGE_TIMEOUT_SECONDS', 0.05):
             with self.assertRaises(TimeoutError):
-                await bridge.run_agy_subprocess('hello', 'antigravity-local', True, RequestStub())
+                await bridge.run_agy_subprocess('hello', 'antigravity-local', RequestStub())
             self.assertEqual(run.call_count, 1)
 
     def test_fallback_rejects_diagnostics_and_invalid_dialog(self):
