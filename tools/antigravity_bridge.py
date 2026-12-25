@@ -278,8 +278,6 @@ async def _run_agy_once(
             stderr=asyncio.subprocess.PIPE,
         )
 
-        start_time = time.perf_counter()
-
         # Keep conversation history out of Windows' size-limited command line.
         # agy expects one user event per NDJSON line, followed by EOF.
         input_message = {"event": "user", "message": {"role": "user", "content": prompt}}
@@ -287,18 +285,11 @@ async def _run_agy_once(
         # communicate closes stdin and drains both output pipes concurrently.
         io_task = asyncio.create_task(process.communicate(input=input_bytes))
 
-        # Polling loop to check client disconnect and timeout
+        # Polling loop to check client disconnect
         while not io_task.done():
             if await request.is_disconnected():
                 logger.warning(f"Client disconnected, aborting agy PID {process.pid}")
-                kill_process_tree(process.pid)
                 raise asyncio.CancelledError("Client disconnected")
-
-            elapsed = time.perf_counter() - start_time
-            if elapsed > BRIDGE_TIMEOUT_SECONDS:
-                logger.error(f"Bridge timeout ({BRIDGE_TIMEOUT_SECONDS}s) reached, killing PID {process.pid}")
-                kill_process_tree(process.pid)
-                raise TimeoutError("Antigravity process timed out")
 
             await asyncio.sleep(0.1)
 
